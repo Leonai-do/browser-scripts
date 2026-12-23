@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Lights Out
 // @namespace    LeonAI
-// @version      6.4.0
+// @version      6.4.1
 // @description  Leon Cinema: adaptive YouTube lighting, framing, playback and profiles.
 // @match        https://www.youtube.com/*
 // @run-at       document-idle
@@ -154,7 +154,7 @@ html[lc-framed] body :is(#full-bleed-container,#player-full-bleed-container){ove
     textContent: `
 *{box-sizing:border-box}[hidden]{display:none!important}
 #veil{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:auto;transition:opacity .45s}
-#veil div{position:absolute;inset:0;pointer-events:none;transition:background-color var(--fade,.2s) linear}
+#veil div{position:absolute;inset:0;pointer-events:none;}
 #dock,#toast{position:fixed;pointer-events:auto;user-select:none}
 #panel{display:flex;flex-direction:column;overflow:hidden}
 #panel main{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
@@ -763,6 +763,8 @@ footer{font-size:10px;border-top:1px solid #353938}
     if (!current || streak >= 5) current = label;
     return current;
   }
+  // Smooth at the requested sample rate. CSS color transitions would repaint
+  // the viewport between samples at the browser refresh rate.
   function paint(el, rgb, i, factor = 1) {
     const gray = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
     const weight = history[i] && !video.paused ? cfg.smoothing / 100 : 0;
@@ -1061,7 +1063,7 @@ footer{font-size:10px;border-top:1px solid #353938}
     hint.hidden = !fields.blur.disabled;
     veil.style.backdropFilter =
       cfg.blur && !fields.blur.disabled ? "blur(" + cfg.blur + "px)" : "none";
-    veil.style.setProperty("--fade", 1000 / cfg.fps + "ms");
+
     if (!framed()) cropInfo.textContent = "Enable centered playback to crop.";
     scene.textContent = fields.fps.disabled
       ? "Static light"
