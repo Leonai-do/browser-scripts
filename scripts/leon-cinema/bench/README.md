@@ -40,3 +40,7 @@ The report verifies the script hash after normalizing line endings and compares 
 ## Offline control regression test
 
 Install Python Playwright, its Chromium runtime, and FFmpeg with libvpx. Run `python bench/smoke.py` or set LC_CHROME to an existing Chromium executable. The test intercepts the page request and plays generated WebM. It checks the nine mode selections, aspect ratio, crop exclusivity, viewport changes, cursor, outside-click guard, profile save/load/delete, reset and undo, scroll return, volume and playback rate. It does not assert every pixel or exercise live YouTube.
+
+## Published runs
+
+The laptop-01a and laptop-01b runs used 6.4.0 (1e9cc50). The laptop-02a and laptop-02b runs used 6.4.1 (6210bc8). Each pair reverses trial order. From the script directory run node bench/report.cjs laptop-02a laptop-02b followed by node bench/compare.cjs to rebuild the comparison against the archived initial.csv.

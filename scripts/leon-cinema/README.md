@@ -37,3 +37,5 @@ The Auto tab controls play, pause, scroll and outside clicks separately. The idl
 Try Restore original framing if the player looks wrong. Compare Solid with the current lighting and turn off blur or automatic cropping if playback is choppy. Report the browser version, display scaling, source dimensions, theater setting and the precise fullscreen command used.
 
 See [the roadmap](ROADMAP.md) for limits and future testing. Version 6.4 combines the 6.0 source and 6.1–6.3 revisions from the development conversation into one script. It uses event-driven geometry and a shared sampling timer.
+
+See the [performance comparison](results/comparison.md) and [fullscreen timings](results/README.md).

@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     page.route('**/*', lambda r: r.fulfill(content_type='text/html', body="""
     <body style="margin:0;height:3000px">
     <button style="position:fixed;left:0;top:0;width:60px;height:60px" onclick="hits++" onpointerdown="hits++">Click</button>
-    <ytd-watch-flexy theater><div id="movie_player" style="width:640px;height:360px;margin:auto">
+    <ytd-watch-flexy theater><div id="movie_player" style="position:relative;width:640px;height:360px;margin:auto">
     <div class="html5-video-container"><video class="html5-main-video" muted></video></div>
     </div><div id="below">Description</div></ytd-watch-flexy></body>"""))
     page.goto('https://www.youtube.com/watch?v=fixture')
@@ -65,10 +65,22 @@ with sync_playwright() as pw:
     button('1.5×')
     wait('v.playbackRate===1.5')
     button('1×')
+    expand('A–B loop')
+    page.evaluate('v.currentTime=1')
+    button('Set A')
+    page.evaluate('v.currentTime=6')
+    button('Set B')
+    assert page.evaluate('v.currentTime<3')
+    page.evaluate('v.currentTime=7')
+    wait('v.currentTime<3')
+    button('Stop')
+    button('Clear')
     button('Profiles')
     expand('Create profile')
     page.get_by_placeholder('Profile name').fill('Fixture')
     button('Save current settings')
+    button('Update')
+    assert page.evaluate("config.leonCinemaProfilesV1[0].settings.mode==='Fire'")
     expand('Recovery')
     button('Reset all settings')
     wait('config.size===88')
@@ -98,6 +110,30 @@ with sync_playwright() as pw:
     wait("!p.hasAttribute('lc-active')")
     page.evaluate("v.play()")
     wait("p.hasAttribute('lc-active')")
+    # Returning from comments while paused must not suppress the next play.
+    page.evaluate('v.pause()')
+    wait("!p.hasAttribute('lc-active')")
+    page.keyboard.press('Alt+l')
+    page.evaluate('scrollTo(0,350)')
+    wait("!p.hasAttribute('lc-active')")
+    page.evaluate('scrollTo(0,0)')
+    page.wait_for_timeout(80)
+    page.evaluate('v.play()')
+    wait("p.hasAttribute('lc-active')")
+    # Simulate YouTube leaving its inline video size stale after a switch.
+    page.evaluate("v.style.width='500px'; v.style.height='300px'")
+    page.keyboard.press('Alt+l')
+    wait("p.hasAttribute('lc-fit') && v.offsetWidth===640 && v.offsetHeight===360")
+    page.evaluate("v.style.width='640px'; v.style.height='360px'")
+    wait("!p.hasAttribute('lc-fit')")
+    page.keyboard.press('Alt+l')
+    for _ in range(3):
+        page.evaluate('p.requestFullscreen()')
+        wait("!!document.fullscreenElement && !p.hasAttribute('lc-active')")
+        page.evaluate('document.exitFullscreen()')
+        wait("!document.fullscreenElement && p.hasAttribute('lc-active')")
+    page.evaluate("history.pushState({},'', '/'); document.dispatchEvent(new Event('yt-navigate-finish'))")
+    wait("s.querySelector('#dock').hidden && !document.documentElement.hasAttribute('lc-framed')")
     assert not errors, errors
     print('PASS: lighting, framing, resize, cursor, click protection, profiles, recovery, wheel, scroll and playback')
     browser.close()

@@ -1,0 +1,89 @@
+mode,round,sequence,direction,eventMs,twoFramesMs,maxGapMs,frames,drops
+Baseline,1,1,enter,3.40,7.20,9.40,15,0
+Baseline,1,2,exit,2.10,5.20,5.60,15,0
+Baseline,1,3,enter,3.70,7.60,5.60,15,0
+Baseline,1,4,exit,0.90,4.80,5.30,15,0
+Solid,1,1,enter,2.10,6.20,9.50,15,0
+Solid,1,2,exit,1.80,5.90,5.40,16,0
+Solid,1,3,enter,1.90,5.80,5.60,15,0
+Solid,1,4,exit,1.70,5.40,4.80,15,0
+Ambient,1,1,enter,4.20,7.40,7.90,16,0
+Ambient,1,2,exit,2.00,4.70,7.70,15,0
+Ambient,1,3,enter,1.50,5.40,6.00,15,0
+Ambient,1,4,exit,1.20,5.30,7.20,15,0
+Edge glow,1,1,enter,4.20,6.40,8.00,16,0
+Edge glow,1,2,exit,1.10,5.20,7.90,15,0
+Edge glow,1,3,enter,2.00,5.50,5.50,15,0
+Edge glow,1,4,exit,2.30,5.80,7.60,16,0
+Smart scene,1,1,enter,2.10,6.00,6.00,16,0
+Smart scene,1,2,exit,2.60,6.40,7.20,15,0
+Smart scene,1,3,enter,1.40,5.30,5.60,15,0
+Smart scene,1,4,exit,3.80,7.80,8.00,16,0
+Sunset,1,1,enter,1.20,4.90,8.90,15,0
+Sunset,1,2,exit,1.80,5.70,5.50,15,0
+Sunset,1,3,enter,1.70,5.40,5.10,16,0
+Sunset,1,4,exit,0.80,4.80,5.60,15,0
+Ocean,1,1,enter,3.60,7.20,8.80,15,0
+Ocean,1,2,exit,4.70,8.40,6.00,15,0
+Ocean,1,3,enter,4.60,8.60,5.50,16,0
+Ocean,1,4,exit,2.40,6.30,5.40,15,0
+Forest,1,1,enter,4.50,8.30,8.00,15,0
+Forest,1,2,exit,1.30,5.30,6.00,16,0
+Forest,1,3,enter,1.60,5.40,5.60,15,0
+Forest,1,4,exit,1.60,5.80,5.40,15,0
+Space,1,1,enter,3.30,6.90,8.80,15,0
+Space,1,2,exit,3.90,8.30,5.40,16,0
+Space,1,3,enter,5.30,9.10,5.50,15,0
+Space,1,4,exit,2.60,5.50,5.10,15,0
+Fire,1,1,enter,1.40,5.30,8.10,15,0
+Fire,1,2,exit,1.70,5.60,5.20,15,0
+Fire,1,3,enter,1.20,5.10,5.40,15,0
+Fire,1,4,exit,1.20,5.30,5.50,16,0
+Maximum,1,1,enter,1.90,4.50,6.90,15,0
+Maximum,1,2,exit,1.80,5.60,11.50,16,0
+Maximum,1,3,enter,2.10,5.80,5.50,15,0
+Maximum,1,4,exit,2.80,5.00,14.40,15,0
+Maximum,2,1,enter,3.60,6.60,10.10,15,0
+Maximum,2,2,exit,4.10,7.70,9.80,15,0
+Maximum,2,3,enter,4.80,8.60,5.70,16,0
+Maximum,2,4,exit,4.90,7.30,8.30,15,0
+Fire,2,1,enter,2.40,6.10,8.00,16,0
+Fire,2,2,exit,3.50,7.30,5.40,15,0
+Fire,2,3,enter,1.20,5.20,5.30,16,0
+Fire,2,4,exit,1.70,4.70,5.00,15,0
+Space,2,1,enter,2.00,5.60,6.10,15,0
+Space,2,2,exit,4.40,8.50,5.70,15,0
+Space,2,3,enter,1.50,5.20,5.90,15,0
+Space,2,4,exit,1.00,5.10,5.20,16,0
+Forest,2,1,enter,4.20,8.20,10.60,16,0
+Forest,2,2,exit,1.10,5.10,5.50,15,0
+Forest,2,3,enter,0.90,4.70,5.90,15,0
+Forest,2,4,exit,3.50,7.50,5.60,15,0
+Ocean,2,1,enter,3.10,6.80,7.90,15,0
+Ocean,2,2,exit,2.80,5.30,5.30,15,0
+Ocean,2,3,enter,1.60,5.50,5.60,15,0
+Ocean,2,4,exit,4.70,8.10,5.80,16,0
+Sunset,2,1,enter,4.30,8.20,7.90,15,0
+Sunset,2,2,exit,1.10,5.20,5.40,15,0
+Sunset,2,3,enter,1.60,5.50,5.20,16,0
+Sunset,2,4,exit,1.80,5.90,5.20,15,0
+Smart scene,2,1,enter,4.70,8.60,8.10,15,0
+Smart scene,2,2,exit,2.40,5.30,7.30,16,0
+Smart scene,2,3,enter,1.80,5.60,5.60,15,0
+Smart scene,2,4,exit,1.30,5.60,6.90,15,0
+Edge glow,2,1,enter,3.90,7.20,8.10,15,0
+Edge glow,2,2,exit,4.30,8.40,7.10,16,0
+Edge glow,2,3,enter,1.30,5.20,5.80,15,0
+Edge glow,2,4,exit,1.90,4.70,6.90,15,0
+Ambient,2,1,enter,4.20,8.00,8.10,16,0
+Ambient,2,2,exit,2.70,5.40,7.00,15,0
+Ambient,2,3,enter,0.90,4.70,5.90,15,0
+Ambient,2,4,exit,1.10,4.60,9.60,15,0
+Solid,2,1,enter,4.70,7.40,6.00,16,0
+Solid,2,2,exit,1.50,5.60,5.50,15,0
+Solid,2,3,enter,1.90,5.80,5.30,15,0
+Solid,2,4,exit,1.10,5.10,5.10,15,0
+Baseline,2,1,enter,3.00,6.70,5.80,15,0
+Baseline,2,2,exit,1.40,5.20,5.80,16,0
+Baseline,2,3,enter,2.30,6.20,5.70,15,0
+Baseline,2,4,exit,1.60,4.80,5.60,15,0

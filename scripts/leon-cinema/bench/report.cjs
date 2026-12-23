@@ -42,6 +42,34 @@ const data = dirs.flatMap((d) => {
     .split(/\r?\n/)
     .map(JSON.parse);
 });
+assert.equal(data.length % names.length, 0);
+for (const name of names) {
+  const same = data.filter((t) => t.name === name);
+  assert.equal(same.length, data.length / names.length);
+  assert.equal(
+    new Set(same.map((t) => t.round)).size,
+    same.length,
+    "Repeated trial number",
+  );
+  for (const t of same) {
+    assert.equal(t.state.active, name !== "Baseline");
+    assert(
+      t.rows.length > 0 &&
+        t.transitions.every(
+          (x, i) => x.enter === (i % 2 === 0) && x.twoFramesMs >= x.eventMs,
+        ),
+    );
+    if (name === "Baseline") continue;
+    assert.equal(t.state.mode, name === "Maximum" ? "Edge glow" : name);
+    if (!["Solid", "Ambient", "Smart scene"].includes(name))
+      assert(
+        t.state.edges.every((color) => color.startsWith("rgb(")),
+        "Missing edge color",
+      );
+    if (name === "Ambient")
+      assert(t.state.base.startsWith("rgb("), "Missing ambient color");
+  }
+}
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const fmt = (x) => x.toFixed(2);
 const records = names.map((name) => {
@@ -101,6 +129,29 @@ fs.writeFileSync(
     "\n",
   ) + "\n",
 );
+const transitions = [
+  "mode,round,sequence,direction,eventMs,twoFramesMs,maxGapMs,frames,drops",
+];
+for (const { name, round, transitions: items } of data)
+  items.forEach((x, i) =>
+    transitions.push(
+      [
+        name,
+        round,
+        i + 1,
+        x.enter ? "enter" : "exit",
+        fmt(x.eventMs),
+        fmt(x.twoFramesMs),
+        fmt(x.maxGap),
+        x.frames,
+        x.drops,
+      ].join(","),
+    ),
+  );
+fs.writeFileSync(
+  path.join(result, "transitions.csv"),
+  transitions.join("\n") + "\n",
+);
 const md = [
   "# Playback and fullscreen measurements",
   "",
@@ -109,6 +160,8 @@ const md = [
   "| Mode | Runs | Seconds | CPU % | GPU % | MiB | Frames | Drops | Enter ms | Exit ms | Worst gap ms | Switch drops |",
   "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
   ...records.map((r) => "| " + Object.values(r).join(" | ") + " |"),
+  "",
+  "[Per-transition timings](transitions.csv) · [CSV summary](summary.csv)",
   "",
   "Raw runs: " +
     dirs.map((d) => "[" + d + "](" + d + "/trials.jsonl)").join(", ") +
