@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-23T23:32:10.369Z",
+  "browser": "159.0.8154.113",
+  "node": "v24.19.0",
+  "playwright": "1.65.2",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+  "logical": 32,
+  "ramGiB": 63.74205780029297,
+  "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4146)",
+  "decode": "enabled",
+  "seconds": 8,
+  "repeats": 1,
+  "clipSha256": "c525017f246fe33975b7e696e4eddfaae22490d86c5a239bebbcb6d091e4ae0e",
+  "scriptSha256": "2e203bdf703073f1492667177caa94ff191d06e4ae1f7419b5ec636e4ad044cb",
+  "ffmpeg": "ffmpeg version 9.0.1-full_build-www.gyan.dev"
+}
