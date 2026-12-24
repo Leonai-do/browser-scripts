@@ -1,0 +1,43 @@
+primary normal {"x":40,"width":1046,"height":626,"dpr":1.25,"display":2048,"full":false,"center":true,"layers":0,"scroll":0,"aspect":1.7791684908346839,"expected":1.7791666666666666,"paused":false,"time":3.013378,"ad":false}
+secondary normal {"x":2680,"width":768,"height":433,"dpr":1,"display":1600,"full":false,"center":true,"layers":0,"scroll":0,"aspect":1.7791534696228044,"expected":1.7791666666666666,"paused":false,"time":5.044277,"ad":false}
+node : Temporary browser does not have focus
+At line:1 char:292
++ ... \node_modules\playwright-core';node bench/displays66.cjs 2>&1 | Out-F ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Temporary browser does not have focus:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+At bench\window-key.ps1:13 char:100
++ ... GetForegroundWindow()){throw "Temporary browser does not have focus"}
++                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Temporary browser does not have focus:String) [], RuntimeException
+    + FullyQualifiedErrorId : Temporary browser does not have focus
+
+Error: Command failed: powershell.exe -NoProfile -File bench/window-key.ps1 32256 F11
+Temporary browser does not have focus
+At bench\window-key.ps1:13 char:100
++ ... GetForegroundWindow()){throw "Temporary browser does not have focus"}
++                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Temporary browser does not have focus:String) [], RuntimeException
+    + FullyQualifiedErrorId : Temporary browser does not have focus
+
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:942:11)
+    at Object.execFileSync (node:child_process:978:15)
+    at key (bench\displays66.cjs:21:40)
+    at bench\displays66.cjs:22:25 {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    <Buffer >,
+    <Buffer 54 65 6d 70 6f 72 61 72 79 20 62 72 6f 77 73 65 72 20 64 6f 65 73 20 6e 6f 74 20 68 61 76 65 20 66 6f 63
+75 73 0d 0a 41 74 20 43 3a 5c 4c 65 6f 6e 41 ... 421 more bytes>
+  ],
+  pid: 35432,
+  stdout: <Buffer >,
+  stderr: <Buffer 54 65 6d 70 6f 72 61 72 79 20 62 72 6f 77 73 65 72 20 64 6f 65 73 20 6e 6f 74 20 68 61 76 65 20 66
+6f 63 75 73 0d 0a 41 74 20 43 3a 5c 4c 65 6f 6e 41 ... 421 more bytes>
+}

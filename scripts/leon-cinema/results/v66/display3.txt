@@ -1,0 +1,8 @@
+primary normal {"x":40,"width":1046,"height":626,"dpr":1.25,"display":2048,"full":false,"center":true,"layers":0,"scroll":0,"aspect":1.7791684908346839,"expected":1.7791666666666666,"paused":false,"time":2.990159,"ad":false}
+secondary normal {"x":2680,"width":768,"height":433,"dpr":1,"display":1600,"full":false,"center":true,"layers":0,"scroll":0,"aspect":1.7791534696228044,"expected":1.7791666666666666,"paused":false,"time":5.023063,"ad":false}
+F11 fullscreen
+browser fullscreen {"x":0,"width":2048,"height":1280,"dpr":1.25,"display":2048,"full":false,"center":true,"layers":0,"scroll":0,"aspect":1.779174950100558,"expected":1.7791666666666666,"paused":false,"time":8.734764,"ad":false}
+player button fullscreen {"x":0,"width":2048,"height":1280,"dpr":1.25,"display":2048,"full":true,"center":false,"layers":2,"scroll":0,"aspect":1.7777777777777777,"expected":1.7791666666666666,"paused":false,"time":9.918972,"ad":false}
+paused seek fullscreen {"x":0,"width":2048,"height":1280,"dpr":1.25,"display":2048,"full":true,"center":false,"layers":2,"scroll":0,"aspect":1.7777777777777777,"expected":1.7791666666666666,"paused":true,"time":12.921543,"ad":false}
+restored fullscreen {"x":0,"width":2048,"height":1280,"dpr":1.25,"display":2048,"full":false,"center":true,"layers":0,"scroll":0,"aspect":1.779174950100558,"expected":1.7791666666666666,"paused":false,"time":15.572216,"ad":false}
+Monitor change true DPI change true

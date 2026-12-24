@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Lights Out
 // @namespace    LeonAI
-// @version      6.5.1
+// @version      6.6.0
 // @description  Leon Cinema: adaptive YouTube lighting, framing, playback and profiles.
 // @match        https://www.youtube.com/*
 // @run-at       document-idle
@@ -27,6 +27,7 @@
     radius: 0,
     windowed: false,
     fullBands: false,
+    fullMode: "Original",
     autoCrop: false,
     cropBars: false,
     cropAmount: 0,
@@ -95,6 +96,15 @@
   const cfg = Object.fromEntries(
     Object.entries(defaults).map(([k, v]) => [k, get(k, v)]),
   );
+  const fullModes = [
+    "Original",
+    "Ambient",
+    "Edge glow",
+    "Smart crop",
+    "Follow lighting",
+  ];
+  if (get("fullMode", null) === null && cfg.fullBands)
+    cfg.fullMode = "Follow lighting";
   function save(k, v) {
     cfg[k] = v;
     put(k, v);
@@ -133,6 +143,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   create("style", document.head, {
     textContent: `
+video[data-lc-zoom]{scale:var(--lc-zoom)!important;transform-origin:center!important}
 html[lc-framed]{scrollbar-width:none!important;scrollbar-gutter:auto!important}
 html[lc-framed] body :is(#below,#secondary,#masthead-container,ytd-mini-guide-renderer,#chat-container):not(:has(#movie_player)){visibility:hidden!important;pointer-events:none!important}
 html[lc-framed] body :is(#full-bleed-container,#player-full-bleed-container){overflow:visible!important}
@@ -257,7 +268,7 @@ footer{font-size:10px;border-top:1px solid #353938}
   const nav = create("nav", panel),
     main = create("main", panel),
     footer = create("footer", panel);
-  for (const textContent of ["ALT + L · LIGHTS", "ALT + H · SETTINGS", "v6.5"])
+  for (const textContent of ["ALT + L · LIGHTS", "ALT + H · SETTINGS", "v6.6"])
     create("span", footer, { textContent });
   const toast = create("div", root, { id: "toast", hidden: true });
   function notify(s) {
@@ -385,7 +396,7 @@ footer{font-size:10px;border-top:1px solid #353938}
     const label = create("label", group);
     create("span", label, { textContent: title });
     const type =
-      k === "mode"
+      k === "mode" || k === "fullMode"
         ? "select"
         : k === "color"
           ? "color"
@@ -397,7 +408,9 @@ footer{font-size:10px;border-top:1px solid #353938}
       label,
       { title },
     ));
-    if (type === "select") for (const m of modes) e.add(new Option(m, m));
+    if (type === "select")
+      for (const m of k === "fullMode" ? fullModes : modes)
+        e.add(new Option(m, m));
     else e.type = type;
     let output;
     if (type === "range") {
@@ -473,7 +486,11 @@ footer{font-size:10px;border-top:1px solid #353938}
   heading("Player");
   field("center", "Center player");
   field("windowed", "Windowed fullscreen");
-  field("fullBands", "Light fullscreen margins");
+  field("fullMode", "Video fullscreen");
+  create("small", group, {
+    textContent:
+      "Smart crop checks embedded bars. Follow lighting uses your current color or scene.",
+  });
   field("size", "Player size", 30, 100, "%");
   field("radius", "Rounded corners", 0, 40, " px");
   const dims = create("small", group);
@@ -594,6 +611,8 @@ footer{font-size:10px;border-top:1px solid #353938}
     if (!p) return notify("Choose a saved profile");
     for (const [k, v] of Object.entries(defaults))
       save(k, typeof p.settings?.[k] === typeof v ? p.settings[k] : v);
+    if (p.settings?.fullMode == null && p.settings?.fullBands)
+      save("fullMode", "Follow lighting");
     for (const { id, g, first } of groups) g.open = p.sections?.[id] ?? first;
     moveDock(p.position?.x ?? 0.97, p.position?.y ?? 0.95);
     clearLoop();
@@ -786,8 +805,13 @@ footer{font-size:10px;border-top:1px solid #353938}
     history[i] = out;
     el.style.backgroundColor = "rgb(" + out.map(Math.round).join(",") + ")";
   }
+  const lighting = () =>
+    document.fullscreenElement &&
+    ["Ambient", "Edge glow"].includes(cfg.fullMode)
+      ? cfg.fullMode
+      : cfg.mode;
   const dynamic = () =>
-    ["Ambient", "Edge glow", "Smart scene"].includes(cfg.mode);
+    ["Ambient", "Edge glow", "Smart scene"].includes(lighting());
   const framed = () => cfg.center || cfg.windowed;
   let resumeTimer,
     resumeVideo,
@@ -807,10 +831,127 @@ footer{font-size:10px;border-top:1px solid #353938}
     bands = null;
     bandKey = "";
   }
+  let zoomTarget,
+    evidence = "",
+    matches = 0,
+    scanTimer;
+  function unzoom() {
+    zoomTarget?.removeAttribute("data-lc-zoom");
+    zoomTarget?.style.removeProperty("--lc-zoom");
+    zoomTarget = null;
+    evidence = "";
+    matches = 0;
+  }
+  function stopScan() {
+    clearTimeout(scanTimer);
+    scanTimer = null;
+    unzoom();
+  }
+  // Refuse asymmetric bars, dark fades and visible marks inside a proposed crop.
+  function inspectBars(data) {
+    const level = (x, y) => {
+      const i = (y * W + x) * 4;
+      return Math.max(data[i], data[i + 1], data[i + 2]);
+    };
+    let bright = 0;
+    for (let y = H >> 2; y < (3 * H) / 4; y += 2)
+      for (let x = W >> 2; x < (3 * W) / 4; x += 2)
+        if (level(x, y) > 42) bright++;
+    if (bright < 55) return null;
+    const depth = (vertical, reverse) => {
+      const n = vertical ? W : H,
+        length = vertical ? H : W;
+      for (let i = 0; i < n * 0.31; i++) {
+        const j = reverse ? n - i - 1 : i;
+        for (let k = 0; k < length; k++)
+          if ((vertical ? level(j, k) : level(k, j)) > 22) return i;
+      }
+      return 0;
+    };
+    const l = depth(true, false),
+      r = depth(true, true),
+      t = depth(false, false),
+      b = depth(false, true);
+    if (Math.abs(l - r) > 1 || Math.abs(t - b) > 1) return null;
+    return [Math.max(0, Math.min(l, r) - 1), Math.max(0, Math.min(t, b) - 1)];
+  }
+  function scan() {
+    scanTimer = null;
+    if (
+      !document.fullscreenElement?.contains(player) ||
+      !video?.isConnected ||
+      resumeVideo !== video ||
+      cfg.fullMode !== "Smart crop" ||
+      player.matches(".ad-showing") ||
+      blocked ||
+      document.hidden
+    )
+      return stopScan();
+    const later = (ms) => {
+      scanTimer = setTimeout(scan, ms);
+    };
+    const wait = quietUntil - performance.now();
+    if (wait > 0) return later(wait + 15);
+    if (video.readyState < 2 || video.seeking) {
+      unzoom();
+      return later(400);
+    }
+    const w = video.offsetWidth,
+      h = video.offsetHeight,
+      pw = player.clientWidth,
+      ph = player.clientHeight;
+    if (
+      !w ||
+      !h ||
+      !video.videoWidth ||
+      Math.abs(w / h - video.videoWidth / video.videoHeight) > 0.02 ||
+      Math.abs(video.offsetLeft * 2 + w - pw) > 4 ||
+      Math.abs(video.offsetTop * 2 + h - ph) > 4 ||
+      (pw - w < 4 && ph - h < 4)
+    ) {
+      unzoom();
+      return;
+    }
+    let bars;
+    try {
+      ctx.drawImage(video, 0, 0, W, H);
+      bars = inspectBars(ctx.getImageData(0, 0, W, H).data);
+    } catch {
+      blocked = true;
+      canvas.width = W;
+      return stopScan();
+    }
+    const [x, y] = bars || [0, 0];
+    const scale = Math.min(
+      1.5,
+      pw / (w * (1 - (2 * x) / W)),
+      ph / (h * (1 - (2 * y) / H)),
+    );
+    const key = [x, y, w, h, pw, ph].join(",");
+    if (scale < 1.015) unzoom();
+    else {
+      if (key !== evidence) {
+        unzoom();
+        evidence = key;
+      }
+      if (++matches >= 3) {
+        zoomTarget = video;
+        video.style.setProperty("--lc-zoom", String(scale));
+        video.setAttribute("data-lc-zoom", "");
+      }
+    }
+    if (!video.paused) later(500);
+  }
   function syncBands() {
+    if (cfg.fullMode === "Smart crop") {
+      removeBands();
+      if (!scanTimer) scan();
+      return;
+    }
+    stopScan();
     const root = document.fullscreenElement;
     if (
-      !cfg.fullBands ||
+      cfg.fullMode === "Original" ||
       !root ||
       !root.contains(player) ||
       !video?.isConnected ||
@@ -843,7 +984,7 @@ footer{font-size:10px;border-top:1px solid #353938}
       Math.abs(left - right) > 3
     )
       return removeBands();
-    const key = sizes.join(",") + "/" + cfg.darkness;
+    const key = sizes.join(",") + "/" + cfg.darkness + "/" + lighting();
     if (bands?.isConnected && key === bandKey) return;
     removeBands();
     bandKey = key;
@@ -865,7 +1006,7 @@ footer{font-size:10px;border-top:1px solid #353938}
       strip.style[i % 2 ? "top" : "left"] = "0";
       if (dynamic())
         strip.style.backgroundColor =
-          (cfg.mode === "Ambient" ? base : edges[i]).style.backgroundColor ||
+          (lighting() === "Ambient" ? base : edges[i]).style.backgroundColor ||
           "black";
       bands.append(strip);
     });
@@ -889,7 +1030,7 @@ footer{font-size:10px;border-top:1px solid #353938}
     const t = performance.now(),
       crop = !full && cfg.autoCrop && framed() && !blocked,
       read = dynamic() && !blocked;
-    let mode = cfg.mode,
+    let mode = lighting(),
       data;
     if ((read || (crop && t >= checkAt)) && video.readyState >= 2) {
       try {
@@ -1147,6 +1288,11 @@ footer{font-size:10px;border-top:1px solid #353938}
     wake();
   }
   function apply() {
+    if (!fullModes.includes(cfg.fullMode)) cfg.fullMode = "Original";
+    if (document.fullscreenElement) {
+      stopScan();
+      removeBands();
+    }
     for (const f of Object.values(fields)) f.refresh();
     fields.size.disabled = !cfg.center || cfg.windowed;
     fields.autoCrop.disabled = fields.cropBars.disabled = !framed();
@@ -1220,6 +1366,7 @@ footer{font-size:10px;border-top:1px solid #353938}
   function toggle() {
     away = false;
     if (document.fullscreenElement) {
+      stopScan();
       resumeVideo = resumeVideo ? null : video;
       syncBands();
       update();
@@ -1255,6 +1402,7 @@ footer{font-size:10px;border-top:1px solid #353938}
     player?.removeAttribute("lc-reveal");
   }
   function ready() {
+    stopScan();
     copyCost = 0;
     clearLoop();
     resetCrop();
@@ -1272,7 +1420,7 @@ footer{font-size:10px;border-top:1px solid #353938}
       // YouTube writes inline video geometry repeatedly during a switch.
       if (
         document.fullscreenElement
-          ? cfg.fullBands
+          ? cfg.fullMode !== "Original"
           : !player?.hasAttribute("lc-center")
       )
         schedule();
@@ -1286,6 +1434,7 @@ footer{font-size:10px;border-top:1px solid #353938}
     const p = id ? document.querySelector("#movie_player") : null,
       v = p?.querySelector("video.html5-main-video,video");
     if (p === player && video === v && lastId === id) return;
+    stopScan();
     removeBands();
 
     abort?.abort();
@@ -1312,7 +1461,12 @@ footer{font-size:10px;border-top:1px solid #353938}
     });
     listen(v, "loadedmetadata", ready);
     listen(v, "loadeddata", sample);
-    listen(v, "seeked", sample);
+    listen(v, "seeking", stopScan);
+    listen(v, "seeked", () => {
+      schedule();
+      sample();
+    });
+    listen(v, "resize", stopScan);
     listen(v, "resize", schedule);
     listen(v, "ratechange", () => {
       rateInfo.textContent = "Current speed · " + v.playbackRate + "×";
@@ -1340,7 +1494,11 @@ footer{font-size:10px;border-top:1px solid #353938}
     let adShowing = p.matches(".ad-showing");
     const ads = new MutationObserver(() => {
       const next = p.matches(".ad-showing");
-      if (next !== adShowing && document.fullscreenElement && cfg.fullBands)
+      if (
+        next !== adShowing &&
+        document.fullscreenElement &&
+        cfg.fullMode !== "Original"
+      )
         schedule();
       adShowing = next;
     });
@@ -1477,8 +1635,11 @@ footer{font-size:10px;border-top:1px solid #353938}
     "fullscreenchange",
     () => {
       clearTimeout(resumeTimer);
+      stopScan();
       removeBands();
-      quiet(dynamic() || cfg.autoCrop ? 950 : 0);
+      quiet(
+        cfg.fullMode === "Smart crop" || dynamic() || cfg.autoCrop ? 950 : 0,
+      );
       if (document.fullscreenElement) {
         if (active) resumeVideo = video;
         away = false;
@@ -1505,6 +1666,7 @@ footer{font-size:10px;border-top:1px solid #353938}
   document.addEventListener("yt-navigate-start", () => {
     clearTimeout(resumeTimer);
     resumeVideo = null;
+    stopScan();
     removeBands();
     away = false;
     off(true);

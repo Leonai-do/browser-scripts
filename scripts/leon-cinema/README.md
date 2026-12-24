@@ -24,7 +24,19 @@ Start with Solid at 100% for the lowest processing overhead. For responsive ligh
 
 ### Cinema
 
-Use Center player for an independent size from 30–100%. Windowed fullscreen fits the largest uncropped rectangle in the browser viewport. A 16:9 movie on a 16:10 display still has space above and below. F11 changes the browser window, while the player's own fullscreen button enters native video fullscreen. The script suspends page lighting during native fullscreen and attempts to restore the prior active view after a short settling delay. Enable **Cinema ? Light fullscreen margins** and turn lights off before pressing F. Solid, Ambient, Edge glow and scene presets follow the Lighting tab. Only symmetric margins outside the video element receive color. Bars encoded into video pixels stay intact. No sampling runs when the picture fills the player. The option defaults off. See the [live tests](results/live.md).
+Use Center player for an independent size from 30–100%. Windowed fullscreen fits the largest uncropped rectangle in the browser viewport. A 16:9 movie on a 16:10 display still has space above and below. F11 changes the browser window, while the player's own fullscreen button enters native video fullscreen. When the lights are off, **Cinema ? Video fullscreen** controls what happens after pressing F or the fullscreen button. The prior layout returns on exit.
+
+| Setting | Behavior |
+|---|---|
+| Original (default) | Leaves YouTube's picture and margins alone. |
+| Ambient | Uses the average image color in unused player space. |
+| Edge glow | Samples each edge separately for the adjacent margin. |
+| Smart crop | Enlarges the image uniformly when stable embedded bars and spare screen space allow it. |
+| Follow lighting | Keeps the Lighting tab's solid color, scene or preset. Older enabled profiles use this setting. |
+
+Smart crop checks a 96 ? 54 image about twice a second. Three agreeing samples are required. It keeps a small safety margin, caps enlargement at 1.5? and backs off on dark frames, asymmetric bars, unavailable pixels or detected text in the margins. Native caption controls are outside the scaled video. Thin or brief burned-in text can be missed or temporarily clipped between samples. Choose Original when every source pixel matters. Manual crop controls apply to centered or windowed playback.
+
+[6.6 fullscreen tests and hardware results](results/v66/README.md)
 
 Cropping is off by default. Manual percentages apply **per edge**. Auto-detection samples once per second and needs four consistent, approximately symmetric observations before changing the crop. Fades and very dark footage can still confuse it. Turn it off to preserve every pixel. Hiding end cards, channel branding, information cards and nonessential controls is configurable. The script leaves YouTube's paid promotion disclosures alone.
 

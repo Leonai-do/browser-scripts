@@ -1,0 +1,30 @@
+1280 720 480 360 1280,720,960,720,2,true,true
+1280 720 270 480 1280,720,405,720,2,true,true
+1280 720 640 360 1280,720,1280,720,0,true,true
+1280 720 956 400 1280,720,1280,535.5625,2,true,true
+1280 800 480 360 1280,800,1066.65625,800,2,true,true
+1280 800 270 480 1280,800,450,800,2,true,true
+1280 800 640 360 1280,800,1280,720,2,true,true
+1280 800 956 400 1280,800,1280,535.5625,2,true,true
+1680 720 480 360 1680,720,960,720,2,true,true
+1680 720 270 480 1680,720,405,720,2,true,true
+1680 720 640 360 1680,720,1280,720,2,true,true
+1680 720 956 400 1680,720,1680,702.921875,2,true,true
+crop 1.3125
+burned subtitles restored
+no crop changes in fade
+caption control focus and click target preserved
+toggle passed
+Solid rgb(204, 0, 51)/rgb(204, 0, 51)
+Sunset rgb(148, 27, 12)/rgb(192, 98, 18)
+Ocean rgb(0, 120, 124)/rgb(0, 91, 127)
+Forest rgb(36, 105, 50)/rgb(5, 64, 31)
+Space rgb(15, 10, 58)/rgb(46, 12, 79)
+Fire rgb(160, 32, 0)/rgb(152, 88, 0)
+Smart scene rgb(148, 27, 12)/rgb(192, 98, 18)
+blocked frames safe
+playlist lifecycle restored
+manual [ 1478, 582, 831.578125 ]
+manual reset passed
+legacy profile passed
+PASS

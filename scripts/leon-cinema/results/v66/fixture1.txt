@@ -1,0 +1,23 @@
+1280 720 480 360 1280,720,960,720,2,true,true
+1280 720 270 480 1280,720,405,720,2,true,true
+1280 720 640 360 1280,720,1280,720,0,true,true
+1280 720 956 400 1280,720,1280,535.5625,2,true,true
+1280 800 480 360 1280,800,1066.65625,800,2,true,true
+1280 800 270 480 1280,800,450,800,2,true,true
+1280 800 640 360 1280,800,1280,720,2,true,true
+1280 800 956 400 1280,800,1280,535.5625,2,true,true
+1680 720 480 360 1680,720,960,720,2,true,true
+1680 720 270 480 1680,720,405,720,2,true,true
+1680 720 640 360 1680,720,1280,720,2,true,true
+1680 720 956 400 1680,720,1680,702.921875,2,true,true
+node : page.waitForFunction: Timeout 5000ms exceeded.
+At line:1 char:292
++ ... \node_modules\playwright-core';node bench/fixtures66.cjs 2>&1 | Out-F ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (page.waitForFun...000ms exceeded.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+    at bench\fixtures66.cjs:43:9 {
+  log: [],
+  name: 'TimeoutError'
+}
