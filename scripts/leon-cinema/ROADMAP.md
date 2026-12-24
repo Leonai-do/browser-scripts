@@ -2,7 +2,7 @@
 
 ## Native player fullscreen
 
-Tracked in [issue #1](https://github.com/Leonai-do/browser-scripts/issues/1). Design ambient, solid and directional illumination for empty letterbox and pillarbox regions **inside native video fullscreen**. Keep the actual image, controls and captions unobstructed. Do not crop unless the viewer chooses it. Distinguish empty player area from encoded pixels. Check dark scenes and inaccessible frames before attempting automatic detection.
+Tracked in [issue #1](https://github.com/Leonai-do/browser-scripts/issues/1). Version 6.5 adds optional ambient, solid and directional illumination for empty letterbox and pillarbox regions **inside native video fullscreen**. Verify across screens and aspect ratios. Keep the actual image, controls and captions unobstructed. Do not crop unless the viewer chooses it. Distinguish empty player area from encoded pixels. Check dark scenes and inaccessible frames before attempting automatic detection.
 
 ## Real-world smoothness validation
 
