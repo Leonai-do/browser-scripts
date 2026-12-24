@@ -39,3 +39,7 @@ Try Restore original framing if the player looks wrong. Compare Solid with the c
 See [the roadmap](ROADMAP.md) for limits and future testing. Version 6.4 combines the 6.0 source and 6.1–6.3 revisions from the development conversation into one script. It uses event-driven geometry and a shared sampling timer.
 
 See the [performance comparison](results/comparison.md) and [fullscreen timings](results/README.md).
+
+## Fullscreen performance in 6.5.1
+
+Dynamic lighting holds its last color for about a second during a fullscreen switch. The sampling rate is an upper limit and slows automatically when copying frames is expensive. See [live 1080p and 4K measurements](results/fullscreen.md).

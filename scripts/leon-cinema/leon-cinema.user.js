@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Lights Out
 // @namespace    LeonAI
-// @version      6.5.0
+// @version      6.5.1
 // @description  Leon Cinema: adaptive YouTube lighting, framing, playback and profiles.
 // @match        https://www.youtube.com/*
 // @run-at       document-idle
@@ -794,9 +794,10 @@ footer{font-size:10px;border-top:1px solid #353938}
     quietUntil = 0;
   // Avoid copying video surfaces during compositor changes.
   function quiet(ms) {
-    quietUntil = performance.now() + ms;
+    quietUntil = Math.max(quietUntil, performance.now() + ms);
     clearTimeout(sampler);
-    if (active || bands) sampler = setTimeout(sample, ms + 10);
+    if (active || bands)
+      sampler = setTimeout(sample, quietUntil - performance.now() + 10);
   }
   // Keep native video sizing. Only paint outside the video element's bounds.
   let bands,
@@ -862,6 +863,10 @@ footer{font-size:10px;border-top:1px solid #353938}
       strip.style[i % 2 ? "width" : "height"] = size + "px";
       strip.style[i % 2 ? "height" : "width"] = "100%";
       strip.style[i % 2 ? "top" : "left"] = "0";
+      if (dynamic())
+        strip.style.backgroundColor =
+          (cfg.mode === "Ambient" ? base : edges[i]).style.backgroundColor ||
+          "black";
       bands.append(strip);
     });
     const container = video.closest(".html5-video-container");
@@ -869,6 +874,8 @@ footer{font-size:10px;border-top:1px solid #353938}
     else player.append(bands);
     sample();
   }
+  // Leave time between expensive video copies on high-resolution streams.
+  let copyCost = 0;
   function sample() {
     clearTimeout(sampler);
     const full = !!document.fullscreenElement;
@@ -886,8 +893,10 @@ footer{font-size:10px;border-top:1px solid #353938}
       data;
     if ((read || (crop && t >= checkAt)) && video.readyState >= 2) {
       try {
+        const start = performance.now();
         ctx.drawImage(video, 0, 0, W, H);
         data = ctx.getImageData(0, 0, W, H).data;
+        copyCost = Math.max(performance.now() - start, copyCost * 0.8);
       } catch {
         blocked = true;
         canvas.width = W;
@@ -956,7 +965,12 @@ footer{font-size:10px;border-top:1px solid #353938}
       }
     }
     if (!video.paused && (read || animated || crop))
-      sampler = setTimeout(sample, read || animated ? 1000 / cfg.fps : 1010);
+      sampler = setTimeout(
+        sample,
+        read || animated
+          ? Math.max(1000 / cfg.fps, read ? Math.min(750, 12 * copyCost) : 0)
+          : 1010,
+      );
   }
   function clearPaint() {
     history.length = 0;
@@ -1241,6 +1255,7 @@ footer{font-size:10px;border-top:1px solid #353938}
     player?.removeAttribute("lc-reveal");
   }
   function ready() {
+    copyCost = 0;
     clearLoop();
     resetCrop();
     blocked = false;
@@ -1253,7 +1268,15 @@ footer{font-size:10px;border-top:1px solid #353938}
     sample();
   }
   const sizes = new ResizeObserver(schedule),
-    styles = new MutationObserver(schedule);
+    styles = new MutationObserver(() => {
+      // YouTube writes inline video geometry repeatedly during a switch.
+      if (
+        document.fullscreenElement
+          ? cfg.fullBands
+          : !player?.hasAttribute("lc-center")
+      )
+        schedule();
+    });
   new ResizeObserver(() => position()).observe(dock);
   function bind() {
     const id =
@@ -1264,6 +1287,7 @@ footer{font-size:10px;border-top:1px solid #353938}
       v = p?.querySelector("video.html5-main-video,video");
     if (p === player && video === v && lastId === id) return;
     removeBands();
+
     abort?.abort();
     sizes.disconnect();
     styles.disconnect();
@@ -1298,6 +1322,10 @@ footer{font-size:10px;border-top:1px solid #353938}
     listen(v, "timeupdate", () => {
       if (looping && v.currentTime >= loopB) v.currentTime = loopA;
     });
+    listen(p, "pointerdown", (e) => {
+      if ((active || bands) && e.target.closest?.(".ytp-fullscreen-button"))
+        quiet(350);
+    });
     listen(p, "pointerleave", leave);
     listen(p, "pointermove", () => {
       if (!cfg.hideCards || !cfg.revealCards || p.hasAttribute("lc-reveal"))
@@ -1309,8 +1337,12 @@ footer{font-size:10px;border-top:1px solid #353938}
     });
     sizes.observe(p);
     sizes.observe(v);
+    let adShowing = p.matches(".ad-showing");
     const ads = new MutationObserver(() => {
-      if (document.fullscreenElement && cfg.fullBands) schedule();
+      const next = p.matches(".ad-showing");
+      if (next !== adShowing && document.fullscreenElement && cfg.fullBands)
+        schedule();
+      adShowing = next;
     });
     ads.observe(p, { attributes: true, attributeFilter: ["class"] });
     abort.signal.addEventListener("abort", () => ads.disconnect());
@@ -1395,6 +1427,14 @@ footer{font-size:10px;border-top:1px solid #353938}
     "keydown",
     (e) => {
       if (e.repeat || !video || e.composedPath().includes(input)) return;
+      if (
+        e.code === "KeyF" &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey &&
+        (active || bands)
+      )
+        quiet(350);
       if (e.altKey && ["KeyL", "KeyH"].includes(e.code)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -1432,30 +1472,36 @@ footer{font-size:10px;border-top:1px solid #353938}
     sample();
     schedule();
   });
-  document.addEventListener("fullscreenchange", () => {
-    clearTimeout(resumeTimer);
-    removeBands();
-    quiet(300);
-    if (document.fullscreenElement) {
-      if (active) resumeVideo = video;
-      away = false;
-      player?.removeAttribute("lc-fit");
-      off(true);
-    } else {
-      update();
-      schedule();
-      resumeTimer = setTimeout(() => {
-        if (
-          video &&
-          video === resumeVideo &&
-          (!video.paused || !cfg.pause) &&
-          visible()
-        )
-          on();
-        resumeVideo = null;
-      }, 180);
-    }
-  });
+  // Release fixed sizing before YouTube measures the fullscreen player.
+  window.addEventListener(
+    "fullscreenchange",
+    () => {
+      clearTimeout(resumeTimer);
+      removeBands();
+      quiet(dynamic() || cfg.autoCrop ? 950 : 0);
+      if (document.fullscreenElement) {
+        if (active) resumeVideo = video;
+        away = false;
+        player?.removeAttribute("lc-fit");
+        off(true);
+      } else {
+        update();
+        schedule();
+        // Let the player complete its own fullscreen layout before restoring framing.
+        resumeTimer = setTimeout(() => {
+          if (
+            video &&
+            video === resumeVideo &&
+            (!video.paused || !cfg.pause) &&
+            visible()
+          )
+            on();
+          resumeVideo = null;
+        }, 180);
+      }
+    },
+    true,
+  );
   document.addEventListener("yt-navigate-start", () => {
     clearTimeout(resumeTimer);
     resumeVideo = null;
